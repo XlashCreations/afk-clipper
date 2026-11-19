@@ -1,0 +1,8 @@
+streamlink>=6.0        # grabs the live stream
+chat-downloader>=0.2   # reads chat replays of past streams (VOD mode)
+yt-dlp                 # downloads parts of past streams (VOD mode)
+faster-whisper         # optional: captions (runs locally, free)
+av<17                  # faster-whisper breaks with PyAV 17+
+anthropic              # optional: Claude rates clips and writes titles (needs ANTHROPIC_API_KEY)
+Pillow
+opencv-python-headless<5  # finds the facecam so the streamer's head is never cropped (4.x has the built-in face detector)

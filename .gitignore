@@ -1,0 +1,26 @@
+# Personal settings and keys: never upload these
+.env
+config.toml
+*.local.toml
+
+# Clips, recordings and working files
+clips/
+clips-archive/
+buffer/
+recordings/
+*.log
+*.out
+review-state*.json
+state/
+
+# Python and tools
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
+# Made on your own computer by the installer
+AFK Clipper.app/
+*.icns.bak

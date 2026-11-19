@@ -1,0 +1,190 @@
+# AFK Clipper settings. The easy way to change most things is the review page (http://localhost:8765):
+# streamers, topic, Start/Stop and AI on/off are all there. Edit this file only for the finer details.
+# Personal settings (your streamers, keys) were cleared in this shared copy.
+
+# Channels to ALWAYS record (the part after twitch.tv/). Can be empty when [discover] is on.
+channels = []
+
+game = "Grand Theft Auto VI"   # told to the AI so titles fit
+output_dir = "clips"      # finished clips land here, one folder per channel
+review_port = 8765        # clip review page at http://localhost:8765 while the clipper runs (0 = off)
+buffer_dir = "buffer"     # rolling recording (auto-cleaned, about 5 minutes per channel)
+
+[discover]
+# Find streamers automatically: reads the chats of the biggest live streams in the game,
+# and records video of the ones where new chatters are flooding in fastest.
+# Needs a free Twitch Client ID + Secret (see README, "Find streamers automatically").
+enabled = false
+games = ["Grand Theft Auto VI"]   # exact Twitch category names; add "Grand Theft Auto V" for RP
+min_viewers = 1000        # only streamers with at least this many viewers
+languages = ["en"]        # [] = any language
+radar_channels = 40       # how many chats to read at once (cheap: text only)
+max_channels = 5          # how many streams to record video for at once (uses bandwidth + CPU)
+priority = []   # always get a recording slot while live (GTA 6 night)
+fallback_games = ["Fortnite"]   # also clipped while the topic's streams aren't live yet
+big_first = true          # while watch-list / famous streamers are live, recording slots go to them;
+                          # small channels are only recorded when none of the big ones are live
+small_viewers = 2000      # a pinned channel with at least this many viewers counts as big (when known)
+refresh_minutes = 5       # how often to re-check who is live
+min_record_minutes = 5    # keep recording a stream at least this long before swapping it out
+swap_margin = 1.5         # a new stream must be this much hotter to take a recording slot
+drop_after_minutes = 15   # stop reading a chat after it's been out of the top list this long
+never = []   # streamers to never clip
+only = []   # if not empty, ONLY these streamers (e.g. the ones who gave permission)
+client_id = ""   # or set TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET environment variables
+client_secret = ""
+watch = []   # big streamers: chat always on the radar, recorded only when hot
+watch_min_heat = 1.5      # how hot a watch-list chat must be (vs its own normal) to get a recording slot
+watch_slots = 2           # extra recording slots for hot watch-list streams when there are no Twitch keys
+famous = []   # big streamers checked every few minutes; chat read while live, recorded only when hot
+famous_check_minutes = 5
+top_live_min_viewers = 15000   # with Twitch keys: any English stream above this, any game, joins the radar
+
+[detect]
+threshold = 4.0           # how far above this streamer's own normal chat must jump (higher = fewer, better clips)
+window_seconds = 10       # how much recent chat counts as "right now"
+baseline_seconds = 300    # how far back "normal chat" is measured
+min_rate = 0.3            # ignore spikes in near-dead chats (messages per second)
+cooldown_seconds = 45     # minimum gap between two clips from the same channel
+clip_votes = 3            # this many different viewers typing "clip it" forces a clip
+warmup_seconds = 60       # learn the channel's normal chat before clipping
+extra_cues = []           # extra emotes/words that mean a reaction, e.g. ["xqcL", "KEKInsane"]
+min_cue_share = 0.25      # share of chat that must be reactions (W, LUL, OMG...): the audience actually reacting, not polls or sub spam
+min_chatters = 8          # at least this many different people reacting in the spike
+sustain = 0.5             # chat counts as "still hyped" above threshold x this (decides how long clips run)
+
+[audio]
+# The streamer's loudness as a second signal next to chat (yelling, screaming, huge explosions)
+enabled = true
+threshold = 4.0           # how unusual the jump must be versus the last 5 minutes (higher = only big screams)
+min_jump_db = 8           # and at least this many dB louder than normal
+chat_min = 1.5            # clip it if chat also reacts at least this much within wait_seconds...
+alone_z = 8               # ...or on its own if it's this extreme (0 = never clip on audio alone)
+wait_seconds = 25
+
+[clip]
+pre_seconds = 30          # chat reacts a few seconds AFTER the action, so start well before the peak
+lead_seconds = 15         # ...and at least this long before chat first started going up
+post_seconds = 7          # keep going this long after chat calms down
+max_seconds = 45          # longest stretch of stream fetched for one clip
+max_clip_seconds = 32     # longest finished clip (60 when a second loud event keeps the moment going)
+min_clip_seconds = 15     # shortest finished clip (FNCS reference: 15-30 s, payoff near the end)
+min_source_seconds = 6    # a recording with less than this around the moment makes no clip
+gap_seconds = 8           # a dip in chat shorter than this doesn't end the moment
+strong_score = 8          # a chat spike this big is kept on its own
+require_reaction = true   # smaller spikes are only kept if the streamer audibly reacted (no AI key needed)
+source_padding = 20       # save this much extra recording on each side, for trimming in the review page
+keep_source = true        # keep source.mp4 (needed to trim; about 50-70 MB per clip at 720p)
+captions = true           # needs faster-whisper
+whisper_model = "small"   # "base" is faster, "medium" is more accurate
+
+[edit]
+# The "viral edit" applied to every vertical clip
+style = "fncs"            # "fncs" (default) = FNCS Pickaxe look (STYLE_FNCSPICKAXE.md): full screen, facecam strip on top,
+                          # yellow outlined hook that cuts off after ~4 s, one-word captions, dead air cut, loud SFX hits,
+                          # -16 LUFS, no music. "classic" = the old look (blur background, white hook box, music)
+hook_size = 135           # fncs hook font size; wraps to 3 lines and shrinks to fit 60 px side margins
+trust_known_cam = true    # use a streamer's known webcam box even if one clip's detection misses (the QC strip check still verifies)
+qc = true                 # check every render (black / frozen / blurry / bad cam strip) and re-render what it can fix
+sfx_density = 3           # fncs style: loud original SFX hits (each with a flash / punch zoom) per 25 s, 2-4; 0 = off
+speed_up = 1.75           # no-speech, low-motion stretches over 1.5 s play this much faster (never the payoff); 0 = off
+layout = "blur"           # "blur" = full gameplay on blurred background (keeps HUD and minimap)
+                          # "crop" = gameplay fills the screen, sides cut off
+                          # "split" = streamer's facecam on top, gameplay below (set facecam below)
+facecam = []              # for "split": where the facecam sits in the stream, as fractions of the
+                          # screen [left, top, width, height], e.g. bottom-right cam = [0.72, 0.68, 0.27, 0.31]
+hook = true               # 3-6 word hook text at the top (Claude writes it; generic hook without a key)
+credit = true             # small "twitch.tv/name" credit at the bottom
+zoom_on_action = true     # punch-in zoom on the moment of action
+zoom = 0.18               # how much (0.18 = 18% closer)
+reaction_delay = 10       # fallback when audio can't find the action: chat reacts ~10-13 s after it
+sound_effect = true       # bass "boom" on the action; put your own .mp3/.wav files in sfx/ to use those
+sfx_dir = "sfx"
+sfx_volume = 0.7
+end_text = ""             # e.g. "FOLLOW FOR MORE" shown for the last 2 seconds ("" = off, loops better)
+caption_size = 110        # word-by-word caption size
+censor = true             # bleep swear words in captions (F**K), safer for TikTok/YouTube reach
+hook_emoji = true         # end hooks with emoji like 😭✌️ (drawn as an image; needs Pillow)
+music = false   # true = add quiet background music from the music/ folder (see music/README.txt)
+music_dir = "music"
+music_volume = 0.12       # 0.12 sits under the streamer's voice; raise for louder music
+default_music = ""   # a track from the music/ folder put on every NEW clip ("" = none). Pick per clip on the review page.
+music_duck = true         # music dips automatically while the streamer talks
+fill = 1.45               # blur layout: how big the gameplay is (1.0 = whole frame but small, 1.45 = 45% bigger, edges cropped)
+action_from_audio = true  # put the zoom + boom on the loudest moment before chat peaked
+find_trigger = true       # find what caused the reaction (the snipe before the stare and the scream)
+trigger_window = 15       # look this many seconds before the reaction for the cause
+setup_seconds = 2         # keep this much before the cause
+after_action_seconds = 2.5 # normally end at most this long after the action (payoff, reaction, out)
+min_after_action = 1.5    # never end sooner than this after the action
+max_lead_seconds = 22     # never start more than this before the action (viewers decide in ~2 s)
+story_trim = true         # start just before the cause, so quick moments make short clips (retention)
+min_lead_seconds = 10     # always show at least this much build-up before the payoff
+lead_in_seconds = 12      # ...or this long before the reaction when no cause was found
+tighten = true            # cut quiet, still stretches (2 s or longer) and open on activity
+dead_air_seconds = 2.0
+open_on_activity = true
+teaser = false            # cold open: flash 1.5 s of the reaction first, then play the clip from the start
+
+[ai]
+enabled = false   # needs ANTHROPIC_API_KEY; otherwise every clip is kept
+model = "claude-opus-5-5" # watches frames of each clip; about 3-6 cents per clip
+trim = true               # let Claude tighten the start and end to where the story really is
+min_score = 7             # clips the AI scores below this go to clips/<channel>/_rejected
+research = true           # look up what's been happening with each streamer (web search) for better hooks
+research_model = "claude-opus-5-5"
+research_hours = 6        # reuse a streamer's research this long before searching again
+
+[buffer]
+segment_seconds = 10
+minutes = 5
+quality = "1080p60,1080p,936p60,720p60,best"  # best available: the full-screen styles enlarge gameplay ~1.3-2x, 720p went soft
+offline_poll_seconds = 60 # when the streamer is offline, check again this often
+
+[quality]
+# Viral score 0-100 for every clip (shown on the review page). Without an AI key it is the quality gate.
+min_viral = 45            # clips scoring lower are labelled "low automatic score" (still edited and shown in New)
+low_score_to_rejected = false
+prefilter = true          # skip non-gameplay moments before editing: Just Chatting / IRL category, lobby / menu
+                          # screens in 40%+ of the clip, chat spikes that are mostly subs / gifts / raids / giveaways   # true = the old behaviour: hide low-score clips in Rejected
+banners = true            # read the game's own banners (ELIMINATED BY, VICTORY ROYALE, lobby) with tesseract OCR
+
+[backfill]
+# Last-stream scan: when a favourite streamer (channels above) is offline, go through their most recent
+# past stream once and keep only its best moments. Runs at low priority; no AI key or Claude usage.
+enabled = true
+top = 4                   # moments to cut per past stream
+min_viral = 60            # only keep clips this good (stricter than live)
+check_minutes = 30        # how often to look for offline favourites with a new past stream
+big_ended = true          # when a watch-list / famous streamer's stream ends, scan it for its best moments
+
+[ai_editor]
+# Claude picks and edits the best clips, on your Claude plan (no API key), via Claude Code on this Mac.
+# Switch it on/off on the review page. When Claude is out of usage it falls back to the automatic clips.
+enabled = true
+every_minutes = 25        # at most one run this often, only when there are new candidates
+mode = "top"              # everything | top (only the 6 best per run) | watchlive (only watch-list streamers, while live)
+max_per_run = 12          # candidates looked at per run (one shared Haiku pass, then Sonnet on survivors)
+cull_model = "haiku"      # pass 1: cheap, culls the obvious misses
+edit_model = "sonnet"     # pass 2: judges and edits the survivors
+cull_min = 5              # pass-1 score needed to go to pass 2 (borderline moments get the stronger look)
+min_score = 6             # floor only: 5 or below is rejected; finalists are then ranked (top half kept)
+self_check = true         # pass 3: the editor looks at its finished clip and fixes it once or rejects it
+max_per_stream_hour = 2   # at most this many AI picks per streamer per stream-hour
+hours = 24                # only look at candidates from the last day
+
+[action]
+# Game-action scan of past streams (code only): finds moments from the game's own banners + the
+# streamer's reaction + sudden loud game audio, not only chat spikes.
+enabled = true
+audio_jump = 3.5          # how far above the last minute's normal a second must be (robust spread units)
+top_audio = 14            # strongest audio jumps checked per stream (each = ~20 s of frames read)
+check_chat = 8            # top chat spikes also checked for banners / reactions
+min_score = 8             # action score needed to become a candidate
+# Banner words per game (regular expressions over OCR text). Fix these on GTA 6 launch day if needed.
+[action.banners.gta]
+win = 'MISSION\s*PASSED|HEIST\s*(COMPLETE|PASSED)'
+death = '\bWASTED\b'
+busted = '\bBUSTED\b'
+fail = 'MISSION\s*FAILED'
+wanted = 'WANTED\s*LEVEL|\bWANTED\b'

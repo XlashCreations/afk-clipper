@@ -1,0 +1,6 @@
+#!/bin/bash
+# Runs the Claude Code that ships inside the Claude desktop app (its folder name changes with updates).
+C="$(command -v claude 2>/dev/null)"
+[ -z "$C" ] && C="$(ls -t "$HOME/Library/Application Support/Claude/claude-code"/*/*/claude.app/Contents/MacOS/claude 2>/dev/null | head -1)"
+[ -z "$C" ] && { echo "Claude Code not found: install/open the Claude desktop app" >&2; exit 127; }
+exec "$C" "$@"
