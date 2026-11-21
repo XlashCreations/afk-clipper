@@ -1,0 +1,6 @@
+yt-dlp                       # finds and downloads YouTube videos (free)
+faster-whisper               # exact word timings for captions, runs on your computer (free)
+av<17                        # faster-whisper breaks with PyAV 17+
+opencv-python-headless<5     # finds faces to follow the speaker (5.x dropped the built-in detector)
+numpy
+Pillow
