@@ -1,0 +1,5 @@
+#!/bin/bash
+# Runs LinkedIn Clipper with its own Python (made by setup.command). Example: ./clip run
+cd "$(dirname "$0")"
+[ -x .venv/bin/python ] || { echo "Not set up yet: run ./setup.command first"; exit 1; }
+exec .venv/bin/python -m bizclip "$@"

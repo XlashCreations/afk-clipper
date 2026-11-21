@@ -1,0 +1,42 @@
+# LinkedIn Clipper settings.
+# Copy this file to config.toml and change what you like. Anything you leave out uses these defaults.
+
+[brand]
+name = ""                 # your name, shown on the end card ("Follow Jane Doe for more")
+handle = ""               # optional, e.g. "@janedoe" or "linkedin.com/in/janedoe"
+background = "#0B1220"    # dark navy: canvas behind the video and end card
+accent = "#FFD23F"        # highlighted caption word, hook box
+accent2 = "#4ADE80"       # key words (numbers, money, big ideas)
+text = "#FFFFFF"
+
+[clips]
+per_run = 5               # most finished clips per run (fewer if not enough pass the quality bar)
+min_seconds = 30
+max_seconds = 75
+min_score = 16            # out of 20 on the rubric; every part must also be 4 or 5
+layout = "framed"         # "framed": headline on top, video in the middle, captions under (LinkedIn style)
+                          # "full": video fills the whole screen
+end_card = true
+caption_case = "upper"     # "upper" (BIG BOLD WORDS) or "normal"
+
+[scout]
+# What the scout searches YouTube for. One search per line; it rotates through them.
+searches = [
+  "shark tank best pitch",
+  "dragons den best pitch",
+  "diary of a ceo business advice",
+  "my first million podcast",
+  "young entrepreneur interview how I started",
+  "founder interview sold my company",
+  "alex hormozi business advice podcast",
+  "how I built a million dollar business podcast",
+]
+videos_per_run = 3        # how many long videos to download and read each run
+min_minutes = 8           # skip videos shorter than this (already clips)
+max_minutes = 150
+min_views = 50000
+max_age_days = 1095       # skip videos older than this (3 years)
+
+[engine]
+whisper_model = "small.en"   # "base.en" is faster, "medium.en" is more accurate
+download_height = 1080

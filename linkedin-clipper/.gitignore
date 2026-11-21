@@ -1,0 +1,7 @@
+config.toml
+work/
+output/
+state/
+.venv/
+__pycache__/
+*.pyc
